@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Certificate Verification</title>
+    <style>
+      :root {
+        --page-bg: #f7f9fa;
+        --card-bg: #ffffff;
+        --ink: #0b151e;
+        --label: #0d1e26;
+        --value: #1e293b;
+        --muted: #5b6b76;
+        --green: #00985f;
+        --green-dark: #007a4c;
+        --field-border: #cbd5e1;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        --error-bg: #fdf2f2;
+        --error-border: #d64545;
+        --error-ink: #8f1d1d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #0e1418;
+          --card-bg: #182228;
+          --ink: #eef4f6;
+          --label: #dbe7ec;
+          --value: #c9d6dd;
+          --muted: #93a5ae;
+          --field-border: #3a4a53;
+          --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+          --error-bg: #2b1717;
+          --error-border: #b04a4a;
+          --error-ink: #f3b8b8;
+        }
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--page-bg);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 16px;
+      }
+      .verification-container {
+        background-color: var(--card-bg);
+        width: 100%;
+        max-width: 360px;
+        padding: 32px 24px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        text-align: center;
+      }
+      .main-title { font-size: 22px; font-weight: 800; color: var(--ink); margin-bottom: 24px; line-height: 1.25; }
+
+      /* Search form */
+      .search-form { text-align: left; }
+      .input-group { margin-bottom: 16px; }
+      .input-group label { display: block; font-size: 14px; font-weight: 700; color: var(--label); margin-bottom: 6px; }
+      .input-group input {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        font-size: 16px;
+        font-family: inherit;
+        color: var(--ink);
+        background: var(--card-bg);
+        border: 1.5px solid var(--field-border);
+        border-radius: 8px;
+      }
+      .input-group input:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+      .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+      /* Verified card (layout as supplied) */
+      .card-box { border: 1.5px solid var(--green); border-radius: 8px; overflow: hidden; margin-bottom: 28px; }
+      .card-header { background-color: var(--green); color: #ffffff; padding: 14px 16px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+      .card-body { padding: 24px 16px; background-color: var(--card-bg); }
+      .field-group { margin-bottom: 22px; }
+      .field-group:last-child { margin-bottom: 0; }
+      .field-label { font-size: 15px; font-weight: 700; color: var(--label); margin-bottom: 5px; }
+      .field-value { font-size: 14.5px; font-weight: 500; color: var(--value); line-height: 1.4; white-space: pre-line; }
+
+      /* Not found */
+      .notfound-box { border: 1.5px solid var(--error-border); background: var(--error-bg); border-radius: 8px; padding: 22px 16px; margin-bottom: 28px; }
+      .notfound-title { font-size: 19px; font-weight: 700; color: var(--error-ink); margin-bottom: 8px; }
+      .notfound-text { font-size: 14px; color: var(--error-ink); line-height: 1.5; }
+
+      .action-btn {
+        width: 100%;
+        min-height: 48px;
+        background-color: var(--green);
+        color: #ffffff;
+        border: none;
+        padding: 13px 20px;
+        font-size: 16px;
+        font-weight: 600;
+        font-family: inherit;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .action-btn:hover { background-color: var(--green-dark); }
+      .action-btn:active { background-color: var(--green-dark); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="verification-container">
+      <h1 class="main-title">Certificate<br />Verification</h1>
+
+      <!-- Search -->
+      <form class="search-form" id="search-form" autocomplete="off">
+        <div class="input-group">
+          <label for="input-name">Candidate Name</label>
+          <input type="text" id="input-name" name="name" placeholder="e.g. Shamim Ahmed" required />
+        </div>
+        <div class="input-group">
+          <label for="input-date">Date Issued</label>
+          <input type="text" id="input-date" name="date" placeholder="DD-MM-YYYY" inputmode="numeric" required />
+          <p class="hint">Enter the date exactly as printed on the certificate.</p>
+        </div>
+        <button class="action-btn" type="submit">Verify Certificate</button>
+      </form>
+
+      <!-- Verified result -->
+      <div id="result-verified" hidden>
+        <div class="card-box">
+          <div class="card-header">Certificate<br />Verified</div>
+          <div class="card-body">
+            <div class="field-group">
+              <div class="field-label">Candidate Name:</div>
+              <div class="field-value" id="cand-name">-</div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Date Issued:</div>
+              <div class="field-value" id="cand-date">-</div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Centre:</div>
+              <div class="field-value" id="cand-centre">-</div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Qualification:</div>
+              <div class="field-value" id="cand-qual">-</div>
+            </div>
+          </div>
+        </div>
+        <button class="action-btn" type="button" id="again-verified">Search again</button>
+      </div>
+
+      <!-- Not found result -->
+      <div id="result-notfound" hidden>
+        <div class="notfound-box">
+          <div class="notfound-title">Certificate Not Found</div>
+          <p class="notfound-text">No record matches the name and date entered. Please check the spelling and the date issued, then try again.</p>
+        </div>
+        <button class="action-btn" type="button" id="again-notfound">Search again</button>
+      </div>
+    </div>
+
+    <script>
+      // Verified certificate records. Only names on this list can verify.
+      var RECORDS = [
+        {
+          name: "SHAMIM AHMED",
+          date: "01-12-2026",
+          centre: "MKNCC GLOBAL SCT\nLTD",
+          qualification: "GA Level 3 Diploma in\nBusiness Management"
+        }
+      ];
+
+      function normaliseName(s) {
+        return (s || "").replace(/\s+/g, " ").trim().toUpperCase();
+      }
+      // Compare dates by digits only, so 01-12-2026 and 01/12/2026 both match.
+      function normaliseDate(s) {
+        return (s || "").replace(/\D/g, "");
+      }
+      function findRecord(name, date) {
+        var n = normaliseName(name), d = normaliseDate(date);
+        for (var i = 0; i < RECORDS.length; i++) {
+          if (normaliseName(RECORDS[i].name) === n && normaliseDate(RECORDS[i].date) === d) {
+            return RECORDS[i];
+          }
+        }
+        return null;
+      }
+
+      var form = document.getElementById("search-form");
+      var verifiedBox = document.getElementById("result-verified");
+      var notfoundBox = document.getElementById("result-notfound");
+
+      function showOnly(el) {
+        form.hidden = el !== form;
+        verifiedBox.hidden = el !== verifiedBox;
+        notfoundBox.hidden = el !== notfoundBox;
+      }
+
+      function verify(name, date) {
+        var rec = findRecord(name, date);
+        if (rec) {
+          document.getElementById("cand-name").textContent = rec.name;
+          document.getElementById("cand-date").textContent = rec.date;
+          document.getElementById("cand-centre").textContent = rec.centre;
+          document.getElementById("cand-qual").textContent = rec.qualification;
+          showOnly(verifiedBox);
+        } else {
+          showOnly(notfoundBox);
+        }
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        verify(document.getElementById("input-name").value, document.getElementById("input-date").value);
+      });
+
+      function searchAgain() {
+        form.reset();
+        showOnly(form);
+        document.getElementById("input-name").focus();
+      }
+      document.getElementById("again-verified").addEventListener("click", searchAgain);
+      document.getElementById("again-notfound").addEventListener("click", searchAgain);
+
+      // A link may carry ?name=...&date=... (e.g. from a QR code on the
+      // certificate). It is checked against the same record list — a name
+      // that is not on the list shows Not Found, never Verified.
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("name")) {
+        document.getElementById("input-name").value = params.get("name");
+        document.getElementById("input-date").value = params.get("date") || "";
+        verify(params.get("name"), params.get("date") || "");
+      }
+    </script>
+  </body>
+</html>
