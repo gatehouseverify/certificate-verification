@@ -19,7 +19,16 @@ header{background:#232323;color:#fff}
 .wordmark{font-size:52px;font-weight:300;letter-spacing:3px;line-height:1;position:relative;color:#fff}
 .wordmark:after{content:"";position:absolute;left:2px;bottom:-7px;width:74px;height:12px;border-bottom:4px solid #f9a800;border-radius:50%;transform:rotate(-4deg)}
 .burger{width:66px;height:66px;border:2px solid #ddd;border-radius:7px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-.burger span{display:block;width:34px;height:4px;background:#fff;border-radius:2px}
+.burger span{display:block;width:34px;height:4px;background:#fff;border-radius:2px;transition:.2s}
+.burger.open span:nth-child(1){transform:translateY(11px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-11px) rotate(-45deg)}
+.menu{display:none;background:#232323;padding:0 28px 34px}
+.menu.open{display:block}
+.menu nav{max-width:1180px;margin:auto;background:#333}
+.menu a{display:block;color:#fff;text-align:center;text-transform:uppercase;font-size:17px;letter-spacing:.6px;padding:24px 16px}
+.menu a:hover{background:#3d454d}
+.menu a.active{background:#3d454d}
 main{max-width:1000px;margin:auto;padding:72px 28px 60px}
 .intro{font-size:21px;line-height:1.75;color:#222;max-width:900px;margin:0 0 54px}
 .panel{width:390px;max-width:100%;background:#f4f7f5;border:1px solid #dfe5e1;padding:30px 28px 34px;margin:0 0 48px}
@@ -78,8 +87,20 @@ footer a{display:block;color:#ccc;padding:5px 0;font-size:14px}footer a:hover{co
     </svg>
     <div class="wordmark">QUALIFI</div>
   </div>
-  <button class="burger" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
-</div></header>
+  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</div>
+<div class="menu" id="menu"><nav aria-label="Main menu">
+<a href="https://qualifi.net/learners/">Learners</a>
+<a class="active" href="./">Certificate Verification</a>
+<a href="https://qualifi.net/employers/">Employers</a>
+<a href="https://qualifi.net/centres/">Centres</a>
+<a href="https://qualifi.net/qualifications/">Qualifications</a>
+<a href="https://qualifi.net/university-progression/">University Progression</a>
+<a href="https://qualifi.net/faq/">FAQ</a>
+<a href="https://qualifi.net/international/">International</a>
+<a href="https://qualifi.net/contact/">Contact</a>
+</nav></div>
+</header>
 <main>
 <p class="intro">To verify your e-certificate please scan the QR code at the bottom of the document you wish to verify. You can use your smart phone camera to scan. e-Certificates are fully secure and can also be verified by visiting Qualifi&rsquo;s e-Certificate verification portal and manually entering the learner&rsquo;s Certificate Reference Number and Learner reference.</p>
 <div class="panel">
@@ -435,6 +456,8 @@ var RECORDS=[
             "qualification": "GA Level 3 Diploma in Business Management"
       }
 ];
+var burger=document.getElementById("burger"),menu=document.getElementById("menu");
+burger.addEventListener("click",function(){var open=menu.classList.toggle("open");burger.classList.toggle("open",open);burger.setAttribute("aria-expanded",open);burger.setAttribute("aria-label",open?"Close menu":"Menu");});
 function norm(s){return (s||"").trim().toUpperCase().replace(/\s+/g," ")}
 document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();
  var cert=norm(document.getElementById("cert").value), learner=norm(document.getElementById("learner").value), date=(document.getElementById("date")||{}).value?document.getElementById("date").value.trim():"";
