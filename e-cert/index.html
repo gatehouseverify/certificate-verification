@@ -1,0 +1,354 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>e-Certificates Verification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#0b2a4a;color:#fff;padding:28px 20px}header .wrap,main{max-width:760px;margin:auto}header h1{margin:0;font-size:30px}header p{opacity:.9}
+main{padding:24px 16px 48px}.card{background:#fff;border-radius:12px;padding:26px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;margin:16px 0 6px}input{width:100%;padding:13px;font-size:16px;border:1.5px solid #b9c4ce;border-radius:8px}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:8px;background:#007a4c;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.hint{color:#5b6b76;font-size:13px}.result{margin-top:22px;border-radius:10px;padding:20px;display:none}
+.ok{display:block;background:#e9f7f0;border:1.5px solid #00985f}.bad{display:block;background:#fdf2f2;border:1.5px solid #d64545}
+.result h2{margin:0 0 14px}.row{margin:10px 0}.row b{display:block;font-size:13px;text-transform:uppercase;color:#5b6b76}
+</style></head><body>
+<header><div class="wrap"><h1>e-Certificates Verification</h1><p>Scan the QR code on the certificate, or enter the details below to verify.</p></div></header>
+<main><div class="card">
+<p>To verify an e-certificate, enter the <b>Certificate Reference</b> and <b>Learner Reference</b> — or the learner's full name and date issued.</p>
+<form id="f">
+<label>Certificate Reference</label><input id="cert" placeholder="e.g. L3-035">
+<label>Learner Reference / Full Name</label><input id="learner" placeholder="e.g. Neshteman Rasul Ebraheem" required>
+<label>Date Issued (if no Certificate Reference)</label><input id="date" placeholder="DD-MM-YYYY">
+<p class="hint">Enter the name and date exactly as printed on the certificate.</p>
+<button type="submit">Verify Certificate</button></form>
+<div id="r" class="result"></div>
+</div></main>
+<script>
+var RECORDS=[
+      {
+            "n": 1,
+            "name": "HEMN AHMADI SHUKRAT",
+            "date": "17-08-2026",
+            "certRef": "L3-001",
+            "learnerRef": "HEMN AHMADI SHUKRAT",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 2,
+            "name": "KARIM ALI ZADA",
+            "date": "17-08-2026",
+            "certRef": "L3-002",
+            "learnerRef": "KARIM ALI ZADA",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 3,
+            "name": "JEYA BAHJAT M.AMEEN MOHAMMEDAMEEN",
+            "date": "17-08-2026",
+            "certRef": "L3-003",
+            "learnerRef": "JEYA BAHJAT M.AMEEN MOHAMMEDAMEEN",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 4,
+            "name": "MOHAMAD IBRAHIM POOR",
+            "date": "17-08-2026",
+            "certRef": "L3-004",
+            "learnerRef": "MOHAMAD IBRAHIM POOR",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 5,
+            "name": "NAZ MUHAMMED KHALID",
+            "date": "17-08-2026",
+            "certRef": "L3-005",
+            "learnerRef": "NAZ MUHAMMED KHALID",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 6,
+            "name": "MOHAMMED KHEDIRI",
+            "date": "17-08-2026",
+            "certRef": "L3-006",
+            "learnerRef": "MOHAMMED KHEDIRI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 7,
+            "name": "ROZHGAR NAJAT QADIR",
+            "date": "17-08-2026",
+            "certRef": "L3-007",
+            "learnerRef": "ROZHGAR NAJAT QADIR",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 8,
+            "name": "RWKHOSH HASAN SABRI",
+            "date": "17-08-2026",
+            "certRef": "L3-008",
+            "learnerRef": "RWKHOSH HASAN SABRI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 9,
+            "name": "JOANNA KLAWIKOWSKA",
+            "date": "17-08-2026",
+            "certRef": "L3-009",
+            "learnerRef": "JOANNA KLAWIKOWSKA",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 10,
+            "name": "FAISAL HUSSEIN SABRI",
+            "date": "17-08-2026",
+            "certRef": "L3-010",
+            "learnerRef": "FAISAL HUSSEIN SABRI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 11,
+            "name": "SHORSH AMINI XZRI",
+            "date": "17-08-2026",
+            "certRef": "L3-011",
+            "learnerRef": "SHORSH AMINI XZRI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 12,
+            "name": "SAYRAN KHOURSHID",
+            "date": "17-08-2026",
+            "certRef": "L3-012",
+            "learnerRef": "SAYRAN KHOURSHID",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 13,
+            "name": "SARKAWAT HAMED KHADER",
+            "date": "17-08-2026",
+            "certRef": "L3-013",
+            "learnerRef": "SARKAWAT HAMED KHADER",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 14,
+            "name": "SANA AZAD AHMED",
+            "date": "17-08-2026",
+            "certRef": "L3-014",
+            "learnerRef": "SANA AZAD AHMED",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 15,
+            "name": "KAMAL MOHAMMADI",
+            "date": "17-08-2026",
+            "certRef": "L3-015",
+            "learnerRef": "KAMAL MOHAMMADI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 16,
+            "name": "MOHAMMED KHIDER RASOULI SHAHRAM",
+            "date": "17-08-2026",
+            "certRef": "L3-016",
+            "learnerRef": "MOHAMMED KHIDER RASOULI SHAHRAM",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 17,
+            "name": "KAYWAN MOHAMMADI",
+            "date": "17-08-2026",
+            "certRef": "L3-017",
+            "learnerRef": "KAYWAN MOHAMMADI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 18,
+            "name": "HAWDA KAWA HAMEED",
+            "date": "17-08-2026",
+            "certRef": "L3-018",
+            "learnerRef": "HAWDA KAWA HAMEED",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 19,
+            "name": "LAMIEH HAMA AMIN",
+            "date": "17-08-2026",
+            "certRef": "L3-019",
+            "learnerRef": "LAMIEH HAMA AMIN",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 20,
+            "name": "HASSAN ABDULLAH ZANGANA",
+            "date": "17-08-2026",
+            "certRef": "L3-020",
+            "learnerRef": "HASSAN ABDULLAH ZANGANA",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 21,
+            "name": "SWAIBA AHMED RASHIDI",
+            "date": "17-08-2026",
+            "certRef": "L3-021",
+            "learnerRef": "SWAIBA AHMED RASHIDI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 22,
+            "name": "NIGA OMAR ALI",
+            "date": "17-08-2026",
+            "certRef": "L3-022",
+            "learnerRef": "NIGA OMAR ALI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 23,
+            "name": "BAHMAN ALI KAREMI",
+            "date": "17-08-2026",
+            "certRef": "L3-023",
+            "learnerRef": "BAHMAN ALI KAREMI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 24,
+            "name": "TANYA KHALID AHMED",
+            "date": "17-08-2026",
+            "certRef": "L3-024",
+            "learnerRef": "TANYA KHALID AHMED",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 25,
+            "name": "WATAN AHMED MOHAMMED",
+            "date": "17-08-2026",
+            "certRef": "L3-025",
+            "learnerRef": "WATAN AHMED MOHAMMED",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 26,
+            "name": "NARMIN SULAIMANY",
+            "date": "17-08-2026",
+            "certRef": "L3-026",
+            "learnerRef": "NARMIN SULAIMANY",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 27,
+            "name": "HUDA BASAAM AMEEN",
+            "date": "17-08-2026",
+            "certRef": "L3-027",
+            "learnerRef": "HUDA BASAAM AMEEN",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 28,
+            "name": "SARA ALI SALIH",
+            "date": "17-08-2026",
+            "certRef": "L3-028",
+            "learnerRef": "SARA ALI SALIH",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 29,
+            "name": "KAIWAN NAAMAN SALIM",
+            "date": "17-08-2026",
+            "certRef": "L3-029",
+            "learnerRef": "KAIWAN NAAMAN SALIM",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 30,
+            "name": "QASEEM AHMADI",
+            "date": "17-08-2026",
+            "certRef": "L3-030",
+            "learnerRef": "QASEEM AHMADI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 31,
+            "name": "BANAZ MAHMOOD QADIR",
+            "date": "17-08-2026",
+            "certRef": "L3-031",
+            "learnerRef": "BANAZ MAHMOOD QADIR",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 32,
+            "name": "ESSAM ABDULAZIZ FAQUE RASWUL BLBAS",
+            "date": "17-08-2026",
+            "certRef": "L3-032",
+            "learnerRef": "ESSAM ABDULAZIZ FAQUE RASWUL BLBAS",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 33,
+            "name": "RAWAND KAWA HAMAALI",
+            "date": "17-08-2026",
+            "certRef": "L3-033",
+            "learnerRef": "RAWAND KAWA HAMAALI",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 34,
+            "name": "ZAMAN OMED HAMA",
+            "date": "17-08-2026",
+            "certRef": "L3-034",
+            "learnerRef": "ZAMAN OMED HAMA",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      },
+      {
+            "n": 35,
+            "name": "NESHTEMAN RASUL EBRAHEEM",
+            "date": "17-08-2026",
+            "certRef": "L3-035",
+            "learnerRef": "NESHTEMAN RASUL EBRAHEEM",
+            "centre": "MKNCC GLOBAL SCT LTD",
+            "qualification": "GA Level 3 Diploma in Business Management"
+      }
+];
+function norm(s){return (s||"").trim().toUpperCase().replace(/\s+/g," ")}
+document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();
+ var cert=norm(document.getElementById("cert").value), learner=norm(document.getElementById("learner").value), date=document.getElementById("date").value.trim();
+ var rec=RECORDS.find(function(x){return cert ? (x.certRef===cert && norm(x.learnerRef)===learner) : (norm(x.name)===learner && x.date===date)});
+ var r=document.getElementById("r");
+ if(rec){r.className="result ok";r.innerHTML="<h2>✓ Certificate Verified</h2>"+
+  "<div class=row><b>Learner Name</b>"+rec.name+"</div>"+
+  "<div class=row><b>Certificate Reference</b>"+rec.certRef+"</div>"+
+  "<div class=row><b>Date Issued</b>"+rec.date+"</div>"+
+  "<div class=row><b>Centre</b>"+rec.centre+"</div>"+
+  "<div class=row><b>Qualification</b>"+rec.qualification+"</div>";}
+ else{r.className="result bad";r.innerHTML="<h2>Certificate Not Found</h2><p>No record matches the details entered. Please check and try again.</p>";}
+});
+</script></body></html>
